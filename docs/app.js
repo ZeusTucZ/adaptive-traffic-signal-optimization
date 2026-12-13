@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id),
-  colors = ["#60e3b7", "#ffba63", "#74bdff", "#d7a6ff"];
+  colors = ["#3ddc97", "#ffb547", "#5aa9ff", "#c58cff"];
 const names = Object.keys(DATA),
   methods = Object.keys(DATA.Morning.runs);
 let period = "Afternoon",
@@ -60,6 +60,7 @@ function select(m) {
         (w / n).toFixed(2) +
         " s</b>";
       b.setAttribute("aria-pressed", x === m);
+      b.dataset.m = x;
       b.onclick = () => select(x);
       return b;
     }),
@@ -78,13 +79,16 @@ function select(m) {
     " served · " +
     r.remaining +
     " left";
-  $("legend").textContent =
-    m.toUpperCase() + "  /  " + (m === "Fixed" ? "BASELINE" : "FIXED IN GRAY");
+  $("legend").innerHTML =
+    m === "Fixed"
+      ? '<span style="color:#ef4f3f">●</span> Fixed timer (baseline)'
+      : '<span style="color:#0f9c6c">●</span> ' + m + '   <span style="color:#f0a397">●</span> Fixed timer';
   draw();
 }
 function scene(f) {
   const c = $("scene").getContext("2d");
   c.setTransform(2, 0, 0, 2, 700, 410);
+  c.shadowBlur = 0;
   function box(x, y, w, h, k, r = 0) {
     c.fillStyle = k;
     c.beginPath();
@@ -97,62 +101,70 @@ function scene(f) {
     c.arc(x, y, r, 0, 7);
     c.fill();
   }
-  function label(s, x, y, z, k) {
-    c.font = "bold " + z + "px system-ui";
+  function label(s, x, y, z, k, w = 700, font = "Inter, system-ui") {
+    c.font = w + " " + z + "px " + font;
     c.fillStyle = k;
     c.textAlign = "center";
     c.fillText(s, x, y);
   }
   function car(x, y, k) {
-    box(x - 6, y - 10, 12, 20, "#0c1925", 3);
-    box(x - 6, y - 11, 12, 20, k, 3);
-    box(x - 5, y - 7, 10, 5, "#283f50", 2);
-    box(x - 5, y + 4, 10, 3, "#314958", 1);
-    box(x - 5, y + 7, 3, 2, "#ff806e");
-    box(x + 2, y + 7, 3, 2, "#ff806e");
+    box(x - 6, y - 10, 12, 21, "rgba(0,0,0,.35)", 4);
+    box(x - 6, y - 11, 12, 20, k, 4);
+    box(x - 4.5, y - 7, 9, 5, "rgba(10,20,25,.55)", 2);
+    box(x - 4.5, y + 4, 9, 3, "rgba(10,20,25,.4)", 1);
+    box(x - 5, y + 7, 3, 1.6, "#ff6b5b");
+    box(x + 2, y + 7, 3, 1.6, "#ff6b5b");
   }
-  box(-350, -205, 700, 410, "#153b38");
-  for (let x = -350; x < 350; x += 35)
-    for (let y = -205; y < 205; y += 35) dot(x, y, 1, "#27534c");
-  for (let sx of [-1, 1])
-    for (let sy of [-1, 1]) {
-      for (let k = 0; k < 7; k++) {
-        let x = sx * (100 + k * 36),
-          y = sy * (87 + ((k * 47) % 100));
-        dot(x, y, 13, "#10302e");
-        dot(x + 2, y - 3, 11, "#22534b");
-        dot(x + 1, y - 5, 7, "#296055");
-      }
+  // asphalt
+  box(-350, -205, 700, 410, "#1b2226");
+  // city blocks with buildings (deterministic layout)
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (const sx of [-1, 1])
+    for (const sy of [-1, 1]) {
+      const x0 = sx > 0 ? 58 : -350,
+        y0 = sy > 0 ? 58 : -205,
+        w = 292,
+        h = 147;
+      box(x0, y0, w, h, "#273035", 10);
+      box(x0 + 6, y0 + 6, w - 12, h - 12, "#20282c", 8);
+      for (let gx = 0; gx < 6; gx++)
+        for (let gy = 0; gy < 3; gy++) {
+          const bw = 30 + rnd() * 12,
+            bh = 30 + rnd() * 10,
+            bx = x0 + 14 + gx * 47 + rnd() * 4,
+            by = y0 + 12 + gy * 44 + rnd() * 3,
+            tone = rnd();
+          if (bx + bw > x0 + w - 8 || by + bh > y0 + h - 8) continue;
+          if (tone < 0.18) {
+            dot(bx + bw / 2, by + bh / 2, 12, "#1f3a31");
+            dot(bx + bw / 2 - 2, by + bh / 2 - 3, 9, "#285043");
+            continue;
+          }
+          box(bx + 2, by + 3, bw, bh, "rgba(0,0,0,.35)", 4);
+          box(bx, by, bw, bh, tone < 0.6 ? "#2c363c" : "#323d44", 4);
+          box(bx + 4, by + 4, bw - 8, bh - 8, tone < 0.6 ? "#323d43" : "#38444b", 3);
+          if (tone > 0.8) box(bx + bw / 2 - 4, by + bh / 2 - 4, 8, 8, "#2a3439", 2);
+        }
     }
-  for (let i = 0; i < 2; i++) {
-    c.save();
-    c.rotate((i * Math.PI) / 2);
-    box(-54, -355, 108, 710, "#55706e");
-    c.restore();
-  }
-  for (let i = 0; i < 2; i++) {
-    c.save();
-    c.rotate((i * Math.PI) / 2);
-    box(-50, -355, 100, 710, "#253640");
-    c.restore();
-  }
+  // markings per approach
   for (let i = 0; i < 4; i++) {
     c.save();
     c.rotate((i * Math.PI) / 2);
-    box(-1, 55, 2, 305, "#beac70");
-    for (let y = 80; y < 350; y += 21) box(25, y, 1, 11, "#88999c");
-    for (let x = -47; x < 48; x += 9) box(x, 55, 5, 8, "#a3b5b5");
-    box(3, 68, 45, 3, "white");
-    box(53, 53, 23, 23, "#092024", 6);
-    dot(
-      64,
-      64,
-      7,
-      i === f.i && f.color < 2 ? ["#42f29b", "#ffca55"][f.color] : "#ff746c",
-    );
+    box(-1, 58, 2, 300, "#d4a948");
+    for (let y = 82; y < 350; y += 22) box(24, y, 1.5, 11, "#5d686d");
+    for (let x = -46; x < 47; x += 9) box(x, 54, 5, 9, "#c9d0d2");
+    box(3, 67, 44, 2.5, "#f2f4f4");
+    // signal head
+    const lit = i === f.i && f.color < 2 ? ["#3df29b", "#ffc24a"][f.color] : "#ff5a4a";
+    box(52, 50, 26, 26, "#0b0f11", 8);
+    c.shadowColor = lit;
+    c.shadowBlur = 14;
+    dot(65, 63, 7, lit);
+    c.shadowBlur = 0;
     const cap = i % 2 ? 22 : 10;
     for (let j = 0; j < Math.min(cap, f.q[i]); j++)
-      car(14 + 23 * (j % 2), 86 + 24 * Math.floor(j / 2), colors[i]);
+      car(13 + 23 * (j % 2), 86 + 24 * Math.floor(j / 2), colors[i]);
     c.restore();
   }
   for (const d of series[method].departures) {
@@ -160,18 +172,22 @@ function scene(f) {
     if (age < 0 || age > 4) continue;
     c.save();
     c.rotate((d.i * Math.PI) / 2);
-    car(14, 71 - age * 110, colors[d.i]);
+    car(13, 71 - age * 110, colors[d.i]);
     c.restore();
   }
   [
-    [-143, 122],
-    [-210, -107],
-    [143, -122],
-    [210, 107],
+    [-150, 128],
+    [-206, -128],
+    [150, -128],
+    [206, 128],
   ].forEach(([x, y], i) => {
-    box(x - 59, y - 21, 118, 42, "#0d2328", 11);
-    label("P" + (i + 1), x - 32, y + 6, 17, colors[i]);
-    label(f.q[i] + "", x + 21, y + 8, 24, "white");
+    c.shadowColor = "rgba(0,0,0,.5)";
+    c.shadowBlur = 12;
+    box(x - 56, y - 20, 112, 40, "rgba(11,15,17,.92)", 20);
+    c.shadowBlur = 0;
+    dot(x - 36, y, 5, colors[i]);
+    label("P" + (i + 1), x - 15, y + 5, 13, "#aeb8bc", 600);
+    label(f.q[i] + "", x + 26, y + 8, 21, "white", 600, "JetBrains Mono, monospace");
   });
 }
 function plot() {
@@ -190,9 +206,10 @@ function plot() {
     ) * 20;
   const x = (t) => 32 + ((w - 42) * t) / 3600,
     y = (v) => h - 9 - ((h - 22) * v) / ymax;
-  c.font = "11px system-ui";
-  c.fillStyle = "#47606b";
-  c.strokeStyle = "#d8e2e4";
+  c.font = "500 11px JetBrains Mono, monospace";
+  c.fillStyle = "#8a9196";
+  c.strokeStyle = "#eeebe4";
+  c.lineWidth = 1;
   for (let v of [0, ymax / 2, ymax]) {
     c.fillText(v, 0, y(v) + 3);
     c.beginPath();
@@ -206,18 +223,36 @@ function plot() {
     c.lineTo(x(t), h - 9);
     c.stroke();
   }
-  for (let m of new Set(["Fixed", method])) {
+  const line = (m) => {
     c.beginPath();
     series[m].frames.forEach((f, t) => c.lineTo(x(t), y(sum(f.q))));
-    c.strokeStyle = m === method ? "#00826b" : "#a9b8c3";
-    c.lineWidth = 1.6;
+  };
+  if (method !== "Fixed") {
+    line("Fixed");
+    c.strokeStyle = "#f0a397";
+    c.lineWidth = 1.3;
     c.stroke();
   }
-  c.fillStyle = "#172c34";
-  c.fillRect(x(pos), 6, 1, h - 10);
-  c.beginPath();
-  c.arc(x(pos), y(sum(series[method].frames[Math.floor(pos)].q)), 4, 0, 7);
+  line(method);
+  c.lineTo(x(3600), y(0));
+  c.lineTo(x(0), y(0));
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, method === "Fixed" ? "rgba(239,79,63,.22)" : "rgba(20,179,125,.25)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  c.fillStyle = g;
   c.fill();
+  line(method);
+  c.strokeStyle = method === "Fixed" ? "#ef4f3f" : "#0f9c6c";
+  c.lineWidth = 1.6;
+  c.stroke();
+  c.fillStyle = "#15191c";
+  c.fillRect(x(pos) - 0.5, 6, 1, h - 10);
+  c.beginPath();
+  c.arc(x(pos), y(sum(series[method].frames[Math.floor(pos)].q)), 4.5, 0, 7);
+  c.fill();
+  c.strokeStyle = "white";
+  c.lineWidth = 2;
+  c.stroke();
 }
 let lastState = "";
 function draw() {
@@ -240,7 +275,7 @@ function draw() {
         g +
         "%;background:" +
         colors[i] +
-        ';margin-right:4%"></div>',
+        ';margin-right:4%;border-radius:99px"></div>',
     )
     .join("");
   $("phases").innerHTML = plan
@@ -248,7 +283,7 @@ function draw() {
       (g, i) =>
         '<tr><td><b style="background:' +
         colors[i] +
-        '"></b>P' +
+        '"></b>Phase ' +
         (i + 1) +
         "</td><td>" +
         g +
@@ -305,4 +340,24 @@ $("plot").onclick = (e) => {
 methods.forEach((m) => $("method").add(new Option(m, m)));
 $("method").onchange = (e) => select(e.target.value);
 window.onresize = plot;
+const presets = document.querySelectorAll(".presets button");
+presets.forEach((b) => {
+  b.onclick = () => {
+    pause();
+    presets.forEach((x) => x.classList.toggle("on", x === b));
+    method = b.dataset.m;
+    if (period !== b.dataset.p) {
+      period = b.dataset.p;
+      pos = Number(b.dataset.t);
+      init();
+    } else {
+      pos = Number(b.dataset.t);
+      select(method);
+    }
+  };
+});
+const clearPresets = () => presets.forEach((x) => x.classList.remove("on"));
+["windows", "comp", "method"].forEach((id) =>
+  $(id).addEventListener("click", (e) => e.target.closest("button,select") && clearPresets()),
+);
 init();

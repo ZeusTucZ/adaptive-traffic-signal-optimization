@@ -1,142 +1,267 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Signal Lab · Monterrey</title>
-  <link rel="stylesheet" href="style.css" />
-  <header>
-    <div class="row">
-      <b class="brand"><i></i>Signal Lab</b
-      ><span>MONTERREY &nbsp; / &nbsp; INTERSECTION 02</span
-      ><a
-        href="https://github.com/ZeusTucZ/adaptive-traffic-signal-optimization"
-        >Source code ↗</a
-      >
-    </div>
-  </header>
-  <main>
-    <div class="row intro">
-      <div>
-        <h1>Adaptive traffic signals</h1>
-        <p>Fernando García Roel × Junco de la Vega</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Signal Lab · Teaching a traffic light to adapt</title>
+    <meta
+      name="description"
+      content="Using 5,783 real car counts from a Monterrey intersection to test smarter ways to split green time. Adaptive timing cut simulated wait by 60%."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap row">
+        <a class="brand" href="#top"><i class="lamp"><b></b><b></b><b></b></i>Signal Lab</a>
+        <nav>
+          <a href="#how">How it works</a>
+          <a href="#lab">Simulation</a>
+          <a href="#results">Results</a>
+          <a class="gh" href="https://github.com/ZeusTucZ/adaptive-traffic-signal-optimization">GitHub ↗</a>
+        </nav>
       </div>
-      <div
-        class="switch"
-        id="windows"
-        role="group"
-        aria-label="Traffic window"
-      ></div>
-    </div>
-    <div class="layout">
-      <section class="map">
-        <div class="row top">
-          <div><small>SIMULATION CLOCK</small><strong id="clock"></strong></div>
-          <label
-            >Strategy
-            <select id="method"></select
-          ></label>
-        </div>
-        <canvas
-          id="scene"
-          width="1400"
-          height="820"
-          aria-label="Four approaches with animated queues. Exact counts are shown in the signal table."
-        ></canvas>
-        <div class="control">
-          <div class="row">
-            <button id="play">▶ Play</button
-            ><button id="restart" aria-label="Restart hour">↺</button
-            ><input
-              type="range"
-              id="seek"
-              min="0"
-              max="3600"
-              step="1"
-              aria-label="Seconds into simulation"
-            /><select id="speed" aria-label="Playback speed">
-              <option value="1">1×</option>
-              <option value="5" selected>5×</option>
-              <option value="20">20×</option>
-              <option value="60">60×</option>
-            </select>
-          </div>
-          <div class="row times" id="ticks"></div>
-        </div>
-      </section>
-      <section class="side">
-        <div class="panel">
-          <div class="row">
-            <h2>Signal plan</h2>
-            <span id="block"></span>
-          </div>
-          <div id="bar"></div>
-          <table>
-            <thead>
-              <tr>
-                <th>Phase</th>
-                <th>Green</th>
-                <th>Arrivals¹</th>
-                <th>Queued</th>
-              </tr>
-            </thead>
-            <tbody id="phases"></tbody>
-          </table>
-          <p>
-            ¹ Current 15 min · Gray bands show 3 s yellow + 1 s all-red per
-            phase.
+    </header>
+
+    <main id="top">
+      <!-- HERO -->
+      <section class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow">Case study · Algorithms course · Monterrey, MX</p>
+          <h1>Teaching a traffic light to <em>adapt.</em></h1>
+          <p class="lead">
+            A fixed traffic light gives each street the same green time all day,
+            however busy it is. We took <strong>5,783 real car counts</strong>
+            from one Monterrey intersection and tested algorithms that re-split
+            the green time every 15 minutes.
           </p>
-        </div>
-        <div class="panel">
-          <div class="row">
-            <h2>Average wait</h2>
-            <span>FULL HOUR</span>
+          <div class="cta">
+            <a class="btn primary" href="#lab">▶ Watch the simulation</a>
+            <a class="btn" href="https://github.com/ZeusTucZ/adaptive-traffic-signal-optimization">Read the code</a>
           </div>
-          <div id="comp"></div>
-          <p id="detail"></p>
+        </div>
+
+        <aside class="result-card" aria-label="Headline result">
+          <p class="kicker">Average wait per car</p>
+          <div class="bars">
+            <div class="bar-row">
+              <span>Fixed timer</span>
+              <div class="track"><div class="fill fixed" style="--w: 100%"></div></div>
+              <b>103.8 s</b>
+            </div>
+            <div class="bar-row">
+              <span>Adaptive</span>
+              <div class="track"><div class="fill smart" style="--w: 39.6%"></div></div>
+              <b>41.1 s</b>
+            </div>
+          </div>
+          <div class="big">
+            <span class="num">−60%</span>
+            <span class="cap">less waiting, using a simple greedy rule.<br />Simulated across three peak hours.</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="stats wrap" aria-label="Key numbers">
+        <div><b>5,783</b><span>real cars counted</span></div>
+        <div><b>3</b><span>peak hours studied</span></div>
+        <div><b>6</b><span>algorithms compared</span></div>
+        <div><b>15,555</b><span>timing plans searched per interval</span></div>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section id="how" class="wrap section">
+        <div class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2>One intersection, 84 seconds of green, four streets competing for it.</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-n">01</span>
+            <div class="icon">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="26" width="7" height="14" rx="2"/><rect x="17" y="16" width="7" height="24" rx="2"/><rect x="28" y="8" width="7" height="32" rx="2"/><rect x="39" y="20" width="4" height="20" rx="2"/></svg>
+            </div>
+            <h3>Count</h3>
+            <p>Every 15 minutes, we know how many cars reach each of the four approaches, from a real traffic study.</p>
+          </li>
+          <li>
+            <span class="step-n">02</span>
+            <div class="icon">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke-width="5" stroke-dasharray="30 6 20 6 16 6 26 6"/></svg>
+            </div>
+            <h3>Decide</h3>
+            <p>An algorithm splits 84 s of green across four phases (10 to 45 s each). Busy streets get more.</p>
+          </li>
+          <li>
+            <span class="step-n">03</span>
+            <div class="icon">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="4" width="16" height="40" rx="7"/><circle cx="24" cy="13" r="4" class="r"/><circle cx="24" cy="24" r="4" class="y"/><circle cx="24" cy="35" r="4" class="g"/></svg>
+            </div>
+            <h3>Simulate</h3>
+            <p>We replay the hour second by second: cars arrive, leave on green at 0.75 per second, and the waiting adds up.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- LAB -->
+      <section id="lab" class="section lab-section">
+        <div class="wrap">
+          <div class="section-head row-head">
+            <div>
+              <p class="eyebrow light">Interactive simulation</p>
+              <h2>Press play and watch the queues.</h2>
+              <p class="sub">Fernando García Roel × Junco de la Vega, Monterrey. Pick a time of day and an algorithm.</p>
+            </div>
+            <div class="switch" id="windows" role="group" aria-label="Time of day"></div>
+          </div>
+
+          <div class="presets" role="group" aria-label="Guided moments">
+            <span>Try:</span>
+            <button data-p="Midday" data-m="Fixed" data-t="2100">① Midday rush on a fixed timer</button>
+            <button data-p="Midday" data-m="Greedy" data-t="2100">② Same moment, adaptive</button>
+            <button data-p="Afternoon" data-m="Hill climbing" data-t="899">③ Where hill climbing gets stuck</button>
+          </div>
+
+          <div class="layout">
+            <div class="map">
+              <div class="row top">
+                <div class="clock"><small>Clock</small><strong id="clock"></strong></div>
+                <label class="strategy">Algorithm <select id="method"></select></label>
+              </div>
+              <canvas
+                id="scene"
+                width="1400"
+                height="820"
+                aria-label="Four approaches with animated queues. Exact counts are shown in the signal table."
+              ></canvas>
+              <div class="control">
+                <div class="row">
+                  <button id="play">▶ Play</button
+                  ><button id="restart" aria-label="Restart hour" title="Restart">↺</button
+                  ><input type="range" id="seek" min="0" max="3600" step="1" aria-label="Seconds into simulation" /><select id="speed" aria-label="Playback speed">
+                    <option value="1">1×</option>
+                    <option value="5">5×</option>
+                    <option value="20" selected>20×</option>
+                    <option value="60">60×</option>
+                  </select>
+                </div>
+                <div class="row times" id="ticks"></div>
+              </div>
+            </div>
+
+            <div class="side">
+              <div class="panel">
+                <div class="row">
+                  <h3>Green time right now</h3>
+                  <span class="tag" id="block"></span>
+                </div>
+                <div id="bar"></div>
+                <table>
+                  <thead>
+                    <tr><th>Phase</th><th>Green</th><th>Arriving¹</th><th>Waiting</th></tr>
+                  </thead>
+                  <tbody id="phases"></tbody>
+                </table>
+                <p class="note">¹ Cars in this 15-minute block. Gaps in the bar are 3 s yellow + 1 s all-red.</p>
+              </div>
+              <div class="panel">
+                <div class="row">
+                  <h3>Average wait per car</h3>
+                  <span class="tag">Full hour</span>
+                </div>
+                <div id="comp"></div>
+                <p class="note" id="detail"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel chart">
+            <div class="row">
+              <h3>Cars waiting over the hour</h3>
+              <span class="tag" id="legend"></span>
+            </div>
+            <canvas id="plot" width="2100" height="350" aria-label="Total queue by second compared with fixed timing. Click to seek."></canvas>
+            <div class="row" id="labels"></div>
+          </div>
         </div>
       </section>
-    </div>
-    <section class="panel chart">
-      <div class="row">
-        <h2>Vehicles waiting</h2>
-        <span id="legend"></span>
-      </div>
-      <canvas
-        id="plot"
-        width="2100"
-        height="350"
-        aria-label="Total queue by second compared with fixed timing. Click to seek."
-      ></canvas>
-      <div class="row" id="labels"></div>
-    </section>
-    <details>
-      <summary>How to read this simulation</summary>
-      <p>
-        Each window starts empty. The road is schematic, with one approach per
-        phase. Car icons show the front of each queue. The counters include
-        every waiting vehicle. Moving cars illustrate departures, not tracked
-        trajectories.
-      </p>
-      <p>
-        Every 15 minutes, the controller divides 84 green seconds across four
-        phases. The clock shows the next signal second. The queues reflect
-        completed seconds. The full-hour comparison counts all waiting accrued
-        before the hour ends, divided by arrivals.
-      </p>
-      <p>
-        Fixed, Greedy and Hill climbing reproduce the team study. Hybrid,
-        Exhaustive and Lagged are follow-up experiments. Adaptive methods use
-        known interval counts except Lagged, which starts fixed and then uses
-        the previous interval. This is an offline benchmark, not a field-tested
-        controller.
-      </p>
-    </details>
+
+      <!-- RESULTS -->
+      <section id="results" class="wrap section">
+        <div class="section-head">
+          <p class="eyebrow">What we learned</p>
+          <h2>Three takeaways.</h2>
+        </div>
+        <div class="takeaways">
+          <article>
+            <span class="t-n">1</span>
+            <h3>A simple rule gets you most of the way.</h3>
+            <p>Greedy hands out green time one second at a time to the street with the most cars per second of green. It cut waiting by <b>60%</b>, close to exhaustive search over all 15,555 plans (<b>38.5 s</b> vs <b>41.1 s</b>).</p>
+          </article>
+          <article>
+            <span class="t-n">2</span>
+            <h3>Local search depends on where it starts.</h3>
+            <p>Starting from the fixed plan, hill climbing got stuck in the afternoon rush at <b>69.7 s</b>. Starting it from the greedy plan instead (Hybrid) brought that hour down to <b>44.8 s</b>.</p>
+          </article>
+          <article>
+            <span class="t-n">3</span>
+            <h3>Knowing demand matters more than the algorithm.</h3>
+            <p>When the controller only sees the <em>previous</em> 15 minutes of traffic, Greedy's average climbs to <b>78.3 s</b>. Good sensors matter as much as clever math.</p>
+          </article>
+        </div>
+
+        <div class="table-wrap">
+          <table class="results">
+            <thead>
+              <tr><th>Algorithm</th><th>Morning</th><th>Midday</th><th>Afternoon</th><th>Overall</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Fixed timer <small>baseline</small></td><td>34.5</td><td>156.2</td><td>113.7</td><td>103.8</td><td><i class="meter" style="--w:100%"></i></td></tr>
+              <tr class="hl"><td>Greedy</td><td>34.6</td><td>38.3</td><td>49.4</td><td>41.1</td><td><i class="meter" style="--w:39.6%"></i></td></tr>
+              <tr><td>Hill climbing</td><td>34.0</td><td>37.2</td><td>69.7</td><td>47.7</td><td><i class="meter" style="--w:46%"></i></td></tr>
+              <tr><td>Hybrid <small>greedy + hill climbing</small></td><td>34.0</td><td>37.2</td><td>44.8</td><td>38.9</td><td><i class="meter" style="--w:37.5%"></i></td></tr>
+              <tr><td>Exhaustive <small>best per interval</small></td><td>33.2</td><td>36.9</td><td>44.7</td><td>38.5</td><td><i class="meter" style="--w:37.1%"></i></td></tr>
+              <tr><td>Lagged greedy <small>uses past data</small></td><td>34.6</td><td>105.4</td><td>90.4</td><td>78.3</td><td><i class="meter" style="--w:75.5%"></i></td></tr>
+            </tbody>
+          </table>
+          <p class="note">Seconds of waiting per car. “Overall” weights each hour by its number of cars.</p>
+        </div>
+      </section>
+
+      <!-- BUILT WITH -->
+      <section class="wrap section built">
+        <div class="section-head">
+          <p class="eyebrow">Under the hood</p>
+          <h2>Built to be checked.</h2>
+        </div>
+        <div class="built-grid">
+          <div><h3>Python + NumPy</h3><p>Simulator, six controllers and a vectorized exhaustive search.</p></div>
+          <div><h3>Excel importer</h3><p>Reads the original traffic-study workbooks (openpyxl) into clean 15-minute counts.</p></div>
+          <div><h3>Vanilla JS + Canvas</h3><p>This page. No framework, no server. It re-runs every simulation in your browser.</p></div>
+          <div><h3>Cross-checked</h3><p>On load, the browser replay must match Python's totals exactly, or the page refuses to run.</p></div>
+        </div>
+
+        <details>
+          <summary>Fine print: what this model does and doesn't do</summary>
+          <p>The road is schematic, with one approach per phase. Car icons show the front of each queue; the counters include every waiting car. Moving cars illustrate departures, not tracked trajectories. Each hour starts with empty queues.</p>
+          <p>Every 15 minutes the controller divides 84 green seconds across four phases. Fixed, Greedy and Hill climbing reproduce the team study. Hybrid, Exhaustive and Lagged are follow-up experiments. All adaptive methods use known counts for the coming interval except Lagged, which uses the previous one.</p>
+          <p>This is an offline benchmark, not a field-tested controller. No signals were changed on the street.</p>
+        </details>
+      </section>
+    </main>
+
     <footer>
-      TC2038 · Team 1 &nbsp; / &nbsp; Distrito Tec traffic counts · Monterrey,
-      Mexico
+      <div class="wrap row">
+        <p>
+          <b>TC2038 Analysis &amp; Design of Advanced Algorithms</b> · Tecnológico de Monterrey · Team 1<br />
+          Lorenzo Orrante Román, Alejandro Rubalcava Vargas, Carlos Eduardo Arias Capetillo, Isabel Vaca Sánchez, Ilan David Narváez Martínez, Óscar Tristán Olivares Servín.
+        </p>
+        <p class="src">Data: Distrito Tec traffic-volume study, Intersection 02.</p>
+      </div>
     </footer>
-  </main>
-  <script src="plans.js"></script>
-  <script src="replay.js"></script>
-  <script src="app.js"></script>
+
+    <script src="plans.js"></script>
+    <script src="replay.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>
