@@ -1,0 +1,19 @@
+window,method,arrivals,wait_s_per_arrival,vehicle_seconds,served,end_queue,max_phase_queue
+Morning,Fixed,1777,34.5408,61379,1754,23,16
+Morning,Greedy,1777,34.5582,61410,1755,22,16
+Morning,Hill climbing,1777,33.9488,60327,1755,22,16
+Morning,Hybrid,1777,34.0388,60487,1754,23,16
+Morning,Exhaustive,1777,33.1728,58948,1753,24,15
+Morning,Lagged,1777,34.6162,61513,1755,22,16
+Midday,Fixed,1955,156.1862,305344,1827,128,97
+Midday,Greedy,1955,38.3345,74944,1934,21,17
+Midday,Hill climbing,1955,37.1673,72662,1932,23,16
+Midday,Hybrid,1955,37.2056,72737,1934,21,16
+Midday,Exhaustive,1955,36.8931,72126,1932,23,16
+Midday,Lagged,1955,105.3974,206052,1919,36,79
+Afternoon,Fixed,2051,113.7177,233235,1982,69,75
+Afternoon,Greedy,2051,49.374,101266,2029,22,43
+Afternoon,Hill climbing,2051,69.6519,142856,2028,23,66
+Afternoon,Hybrid,2051,44.8216,91929,2030,21,42
+Afternoon,Exhaustive,2051,44.6607,91599,2029,22,42
+Afternoon,Lagged,2051,90.3891,185388,2012,39,73

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signal Lab · Monterrey</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="row">
+      <b class="brand"><i></i>Signal Lab</b
+      ><span>MONTERREY &nbsp; / &nbsp; INTERSECTION 02</span
+      ><a
+        href="https://github.com/ZeusTucZ/adaptive-traffic-signal-optimization"
+        >Source code ↗</a
+      >
+    </div>
+  </header>
+  <main>
+    <div class="row intro">
+      <div>
+        <h1>Adaptive traffic signals</h1>
+        <p>Fernando García Roel × Junco de la Vega</p>
+      </div>
+      <div
+        class="switch"
+        id="windows"
+        role="group"
+        aria-label="Traffic window"
+      ></div>
+    </div>
+    <div class="layout">
+      <section class="map">
+        <div class="row top">
+          <div><small>SIMULATION CLOCK</small><strong id="clock"></strong></div>
+          <label
+            >Strategy
+            <select id="method"></select
+          ></label>
+        </div>
+        <canvas
+          id="scene"
+          width="1400"
+          height="820"
+          aria-label="Four approaches with animated queues. Exact counts are shown in the signal table."
+        ></canvas>
+        <div class="control">
+          <div class="row">
+            <button id="play">▶ Play</button
+            ><button id="restart" aria-label="Restart hour">↺</button
+            ><input
+              type="range"
+              id="seek"
+              min="0"
+              max="3600"
+              step="1"
+              aria-label="Seconds into simulation"
+            /><select id="speed" aria-label="Playback speed">
+              <option value="1">1×</option>
+              <option value="5" selected>5×</option>
+              <option value="20">20×</option>
+              <option value="60">60×</option>
+            </select>
+          </div>
+          <div class="row times" id="ticks"></div>
+        </div>
+      </section>
+      <section class="side">
+        <div class="panel">
+          <div class="row">
+            <h2>Signal plan</h2>
+            <span id="block"></span>
+          </div>
+          <div id="bar"></div>
+          <table>
+            <thead>
+              <tr>
+                <th>Phase</th>
+                <th>Green</th>
+                <th>Arrivals¹</th>
+                <th>Queued</th>
+              </tr>
+            </thead>
+            <tbody id="phases"></tbody>
+          </table>
+          <p>
+            ¹ Current 15 min · Gray bands show 3 s yellow + 1 s all-red per
+            phase.
+          </p>
+        </div>
+        <div class="panel">
+          <div class="row">
+            <h2>Average wait</h2>
+            <span>FULL HOUR</span>
+          </div>
+          <div id="comp"></div>
+          <p id="detail"></p>
+        </div>
+      </section>
+    </div>
+    <section class="panel chart">
+      <div class="row">
+        <h2>Vehicles waiting</h2>
+        <span id="legend"></span>
+      </div>
+      <canvas
+        id="plot"
+        width="2100"
+        height="350"
+        aria-label="Total queue by second compared with fixed timing. Click to seek."
+      ></canvas>
+      <div class="row" id="labels"></div>
+    </section>
+    <details>
+      <summary>How to read this simulation</summary>
+      <p>
+        Each window starts empty. The road is schematic, with one approach per
+        phase. Car icons show the front of each queue. The counters include
+        every waiting vehicle. Moving cars illustrate departures, not tracked
+        trajectories.
+      </p>
+      <p>
+        Every 15 minutes, the controller divides 84 green seconds across four
+        phases. The clock shows the next signal second. The queues reflect
+        completed seconds. The full-hour comparison counts all waiting accrued
+        before the hour ends, divided by arrivals.
+      </p>
+      <p>
+        Fixed, Greedy and Hill climbing reproduce the team study. Hybrid,
+        Exhaustive and Lagged are follow-up experiments. Adaptive methods use
+        known interval counts except Lagged, which starts fixed and then uses
+        the previous interval. This is an offline benchmark, not a field-tested
+        controller.
+      </p>
+    </details>
+    <footer>
+      TC2038 · Team 1 &nbsp; / &nbsp; Distrito Tec traffic counts · Monterrey,
+      Mexico
+    </footer>
+  </main>
+  <script src="plans.js"></script>
+  <script src="replay.js"></script>
+  <script src="app.js"></script>
+</html>
